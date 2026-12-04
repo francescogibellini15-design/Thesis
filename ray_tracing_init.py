@@ -32,7 +32,7 @@ phidd =  -(2/r*rd*phid + 2*cot(theta)*thetad*phid)
 
 
 #DEFINING THE METRIC
-m_val = 5
+m_val = 1
 
 metric_t = -(1-2*m/r)
 metric_r = 1/(1-2*m/r)
@@ -69,8 +69,51 @@ def geod(lam,coord):
 def horizon(lam, y):
     return y[1] - 2*m_val*1.001
 
+def cart_conv(sph_coord):
+
+    r_a  = sph_coord[1]
+    th_a = sph_coord[2]
+    phi_a = sph_coord[3]
+    t_a = sph_coord[0]
+
+    z_a = r_a * np.sin(th_a) * np.cos(phi_a) 
+    x_a = r_a * np.sin(th_a) * np.sin(phi_a)
+    
+    y_a = r_a * -np.cos(th_a)
+    
+    return [x_a,y_a,z_a,t_a]
+
+def solve_geod(t0,r0,theta0,phi0,rd0,thetad0,phid0, reverse = 1, lam_max = 2000, n_lam = 1000):
+
+    td0 = null_curve(r0, theta0, [rd0,thetad0,phid0])
+    coord0 = [t0,r0,theta0,phi0,td0,rd0,thetad0,phid0]
+
+    lam0 = 0
+    lam_space=np.linspace(lam0,reverse*lam_max,n_lam)
+
+    horizon.terminal = True
+
+    sol = solve_ivp(
+        geod,
+        [lam_space[0], lam_space[-1] ],
+        coord0,
+        method='DOP853', #method to 8th order
+        rtol=1e-10, atol=1e-12, #smaller tolerance for best accuracy
+        t_eval = lam_space,
+        events = horizon
+    )
+
+    t_a,r_a,th_a,phi_a,td_a,rd_a,thd_a,phid_a = sol.y
+
+    
+    return [t_a,r_a,th_a,phi_a]
+
+
+geo_vec = np.vectorize(solve_geod, otypes=[object])
+
+
 #Plotting
-def plotter_3d(geos):
+def plotter_3d(geos, m_val):
     fig = plt.figure()
     ax = fig.add_subplot(projection='3d')
 
@@ -116,5 +159,26 @@ def plotter_3d(geos):
     ax.set_xlabel('x')
     ax.set_ylabel('z')
     ax.set_zlabel('y')
+
+    return
+
+def plotter_2d(geos, m_val):
+    fig = plt.figure()
+    ax = fig.add_subplot()
+
+    for i in geos:
+        ax.plot(i[0],i[2])
+
+    R = 2*m_val
+    ax.add_patch(Circle((0,0),R,color='black'))
+
+    ax.set_xlim(-50,50)
+    ax.set_ylim(-50,50)
+    ax.set_aspect('equal')
+
+
+
+    ax.set_xlabel('x')
+    ax.set_ylabel('y')
 
     return
