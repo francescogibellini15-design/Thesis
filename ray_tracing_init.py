@@ -287,6 +287,32 @@ def plotter_2d(geos, m_val, xlim = [-50,50], ylim = [-50,50]):
 
     return
 
+def td_plot(Td,b_space,rho_space,levels = 20, linewidths = 0.2, m_val = 1, r_source = 10, plot_bc = True):
+    #CREATING SCREEN GRID
+    rs = 2*m_val
+
+    bc = 3*np.sqrt(3)*m_val   
+    bmax = np.sqrt(r_source**3/(r_source-2*m_val)) 
+
+    R,RHO = np.meshgrid(b_space,rho_space)
+
+    Y = R*np.sin(RHO)
+    X = R*np.cos(RHO)
+
+    #Plotting
+    fig,ax = plt.subplots()
+    ax.set_aspect('equal')
+    surface = ax.contourf(X, Y, TD.tolist(), levels = levels)
+    ax.contour(X, Y, TD.tolist(), levels = levels, colors = "black", linewidths = linewidths)
+    ax.add_patch(Circle((0,0), radius = rs, color = "black"))
+
+    if plot_bc:
+        ax.add_patch(Circle((0,0), radius = bc, fill = False, color = "red"))
+    
+    fig.colorbar(surface, ax=ax, label="Time delay")
+
+    
+
 #RUNGE KUTTA 4TH ORDER METHOD
 rs = 2*m_val
 cdtau = 1e-2 # Courant Number
