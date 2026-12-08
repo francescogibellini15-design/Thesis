@@ -302,8 +302,8 @@ def td_plot(Td,b_space,rho_space,levels = 20, linewidths = 0.2, m_val = 1, r_sou
     #Plotting
     fig,ax = plt.subplots()
     ax.set_aspect('equal')
-    surface = ax.contourf(X, Y, TD.tolist(), levels = levels)
-    ax.contour(X, Y, TD.tolist(), levels = levels, colors = "black", linewidths = linewidths)
+    surface = ax.contourf(X, Y, Td.tolist(), levels = levels)
+    ax.contour(X, Y, Td.tolist(), levels = levels, colors = "black", linewidths = linewidths)
     ax.add_patch(Circle((0,0), radius = rs, color = "black"))
 
     if plot_bc:
