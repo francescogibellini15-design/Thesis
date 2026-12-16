@@ -215,7 +215,7 @@ def asymmetry(b,rho,offset):
 
 
 #Plotting
-def plotter_3d(geos, m_val):
+def plotter_3d(geos, m_val, xlim = [-30,30], ylim = [-30,30], zlim = [-30,30]):
     fig = plt.figure()
     ax = fig.add_subplot(projection='3d')
 
@@ -228,6 +228,7 @@ def plotter_3d(geos, m_val):
         color = 'grey'
     )
 
+
     for j in geos:
         change_idx = np.where(j[2][:-1] * j[2][1:] < 0)[0]
         if  len(change_idx)>2:
@@ -238,23 +239,10 @@ def plotter_3d(geos, m_val):
             else:  
                 ax.plot(j[0],j[2],j[1], color = 'lightblue') #direct
 
-    """
-    for j in geos:
-        b = np.linalg.norm([j[0][0],j[1][0]])
-        if  5.19*m_val < b  and b < 5.23*m_val:
-            ax.plot(j[1],j[2],j[0], color = 'red')
-        else:
-            if 5.02*m_val < b  and b < 6.17*m_val:
-                ax.plot(j[1],j[2],j[0], color = 'orange')
-            else:
-                if b <= 5.02*m_val:
-                    ax.plot(j[1],j[2],j[0], color = 'lightgreen')
-                else:  ax.plot(j[1],j[2],j[0], color = 'lightblue')
-    """
-
-    ax.set_xlim(-30,30)
-    ax.set_ylim(-30,30)
-    ax.set_zlim(-30,30)
+    
+    ax.set_xlim(xlim)
+    ax.set_ylim(ylim)
+    ax.set_zlim(zlim)
 
     ax.set_box_aspect((1,1,1))
 
